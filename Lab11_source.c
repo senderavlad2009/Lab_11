@@ -8,7 +8,6 @@
 //максималная длина массива для дз (т.к. длина массива должна быть константой)
 #define n_max 100
 
-
 //фуекция расчета значения f(x) (из лабы 8)
 double f(double x);
 
@@ -16,7 +15,8 @@ double f(double x);
 double add_v_mas(double *mas, double len_mas, double x, double h);
 
 //функция поиска среднего арифметического элементов массива длиной len_mas
-double sr_znach(double *mas, double len_mas);
+// choice - выбранное задание (для 1-го счтается ср. арифм. всех элементов, для 2-го - только положительных)
+double sr_znach(int choice, double *mas, double len_mas);
 
 //функция поиска накопленного значения положительных элементов массива
 double sum_pozitive(double* mas, double len_mas);
@@ -38,12 +38,12 @@ int main() {
 
 	// выбор задания
 	int choice;
-	float A[N];
+	double A[N];
 	float temp;
 
 	//для поиска среднего арифметического элементов массива из зпдания 1 и  
 	// x,h - начальное значение табуляции и шаг для задания 2
-	double sum = 0, res, x, h;
+	double sum = 0, x, h;
 
 	//массив для задания 3
 	int MAS_zd3[n_max];
@@ -62,17 +62,15 @@ int main() {
 			}
 			printf("На какое число уменьшить каждый элемент массива?\n");
 			scanf("%lf", &x);
+			for (int i = 0; i < N; i++) {
+				A[i] = A[i] - x;
+			}
 			printf("Индекс | Исходное значение     | Новое значение\n");
 			for (int i = 0; i < N; i++) {
 				printf("   %d   |     %.6f          | %.6f\n", i, A[i], A[i] - x);
 			}
 
-			//поиск среднего арифметичксого элементов массива A[N]
-			for (int i = 0; i < N; i++) {
-				sum = sum + A[i];
-			}
-			res = sum / (double)N;
-			printf("Среднее арифметическое элементов массива равно %lf\n", res);
+			printf("Среднее арифметическое элементов массива равно %lf\n", sr_znach(1, A, N));
 			printf("\nПродолжить? (1 - да, 0 - нет)\n");
 			scanf("%d", &choice);
 			break;
@@ -80,7 +78,7 @@ int main() {
 		case 2: {
 			//Задание 2
 			printf("Задание 2 - запонение массива значениями функции из ЛР 8\n");
-			printf("3 * pow(cos(1.04 * x * PI / 180.0), 2)\n");
+			printf("x - 3 * pow(cos(1.04 * x * PI / 180.0), 2)\n");
 			printf("Введите начальное значение x и шаг:\n");
 			scanf("%lf %lf", &x, &h);
 			double MAS_zd2[100];
@@ -92,8 +90,8 @@ int main() {
 			printf("Сумма (накопленное значение) отрицательных элементов равна: %lf\n", sum_negative(MAS_zd2, 100));
 			printf("Количество положительных элементов равно: %lf\n", kol_pozitive(MAS_zd2, 100));
 			printf("Количество отрицательных элементов равно: %lf\n", kol_negative(MAS_zd2, 100));
-			printf("Среднее арифметическое элементов равно: %lf\n", sr_znach(MAS_zd2, 100));
-			printf("\nПродолжить? (1 - да, 0 - нет)\n");
+			printf("Среднее арифметическое положительных элементов равно: %lf\n", sr_znach(2, MAS_zd2, 100));
+			printf("\nПродолжить? (1 - да, 0 - нет)\n\n");
 			scanf("%d", &choice);
 			break;
 			} 
@@ -103,15 +101,19 @@ int main() {
 			printf("ДЗ - ВАРИАНТ 7 - КОЛИЧЕСТВО ЭЛЕМЕНТОВ МАССИВА, РАСПОЛОЖЕННЫХ ДО МИНИМАЛЬНОГО ЭЛЕМЕНТА\n");
 			printf("Введите длину массива:\n");
 			scanf("%d", &n);
-			printf("Введите значения элементов массива:\n");
-			for (int i = 0; i < n; i++) {
-				printf("MAS_zd3[%d] = ", i);
-				scanf("%d", &x_curr);
-				MAS_zd3[i] = x_curr;
+			if (n > 0 && n <= n_max) {
+				printf("Введите значения элементов массива:\n");
+				for (int i = 0; i < n; i++) {
+					printf("MAS_zd3[%d] = ", i);
+					scanf("%d", &x_curr);
+					MAS_zd3[i] = x_curr;
+				}
+				printf("Количество элементов, расположенных до минимального равно %d", dz(MAS_zd3, n));
+				printf("\nПродолжить? (1 - да, 0 - нет)\n");
+				scanf("%d", &choice);
+				break;
 			}
-			printf("Количество элементов, расположенных до минимального равно %d", dz(MAS_zd3, n));
-			printf("\nПродолжить? (1 - да, 0 - нет)\n");
-			scanf("%d", &choice);
+			else printf("Длина массива должна быть меньше 100 и больше нуля!\n\n\n");
 			break;
 		}
 		case 0: {
@@ -124,7 +126,7 @@ int main() {
 }
 
 double f(double x) {
-	return 3 * pow(cos(1.04 * x * M_PI / 180.0), 2);
+	return x - (3 * pow(cos(1.04 * x), 2));
 }
 
 double add_v_mas(double *mas, double len_mas, double x,  double h) {
@@ -133,14 +135,32 @@ double add_v_mas(double *mas, double len_mas, double x,  double h) {
 	}
 }
 
-double sr_znach(double *mas, double len_mas) {
+double sr_znach(int choice, double *mas, double len_mas) {
 	double sum = 0;
 	double res;
-	for (int i = 0; i < len_mas; i++) {
-		sum += mas[i];
+	//счетчик количества положительных элементов для case 2
+	int kol_p = 0;
+	switch (choice) {
+	case 1: {
+		for (int i = 0; i < len_mas; i++) {
+			sum += mas[i];
+		}
+		res = sum / len_mas;
+		return res;
+		break;
 	}
-	res = sum / len_mas;
-	return res;
+	case 2: {
+		for (int i = 0; i < len_mas; i++) {
+			if (mas[i] > 0) {
+				sum += mas[i];
+				kol_p += 1;
+			}
+		}
+		res = sum / kol_p;
+		return res;
+		break;
+	}
+	}	
 }
 
 double sum_pozitive(double* mas, double len_mas) {
